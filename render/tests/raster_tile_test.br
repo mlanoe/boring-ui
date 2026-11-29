@@ -5,8 +5,7 @@
 # pictures are small here; run_kernel_tests.sh runs the file on the real simd and wgpu targets, and
 # bench/run_bench.sh compares the two kernels at 1280 x 720 and above)
 
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 use render.raster_gpu.*
 use render.raster_tile.*
 

@@ -7,7 +7,7 @@ use ui.layout.*
 use ui.scene.*
 use ui.theme.*
 use ui.styled.*
-use render.display_list.*
+use boring.render.*
 
 struct Pill as ControlStyle:
     pub string tint

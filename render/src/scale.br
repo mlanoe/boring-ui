@@ -6,7 +6,7 @@
 # radius and offset (`StrokeRect`, `DrawShadow`), a line's thickness and vector (`DrawLine`) and a corner radius (`FillRect`, `StrokeRect`). Not scaled: an opacity (`PushOpacity`), a glyph's pen (`DrawGlyph`, which
 # only exists after the text engine ran on the already scaled list), colours and names.
 
-use render.display_list.*
+use boring.render.*
 
 pub def [Command] scaled([Command] list, float scale):
     if scale == 1.0:

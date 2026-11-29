@@ -1,7 +1,6 @@
 # Mixed left-to-right and right-to-left text, set by the text engine and painted by the CPU reference: a PPM on stdout.
 
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 use text.glyph_run.*
 use text.fonts.*
 

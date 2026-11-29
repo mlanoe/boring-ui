@@ -2,7 +2,7 @@
 # drawn yet at that size into the renderer's `GlyphAtlas` (render/src/display_list.br), and returns one command per
 # glyph. The cache keys a glyph by (id, size), so a run of text only ever rasterizes each distinct glyph once.
 
-use render.display_list.*
+use boring.render.*
 use text.engine.*
 
 pub struct GlyphCache:

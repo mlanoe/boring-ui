@@ -7,7 +7,7 @@
 # than the header's size (a decompression bomb is cut off at the size the header declares). The zlib checksum and the chunk
 # CRCs are not verified. Gamma / colour-profile chunks are ignored (the pixels are taken as sRGB).
 
-use render.display_list.*
+use boring.render.*
 
 # ── bit reader ────────────────────────────────────────────────────────────────────────────────────
 

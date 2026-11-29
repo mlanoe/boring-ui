@@ -320,7 +320,7 @@ def void moveCaret(mut Runtime rt, Handle h, int caret, int anchor):
 # never cross that boundary and overwrite newer application data; an edit clears redo.
 
 def EditHistory historyOf(Runtime rt, Handle h, string value):
-    let known = rt.histories[h.id] else (EditHistory(generation = h.generation, current = value))
+    let known = rt.historyOf(h) else (EditHistory(generation = h.generation, current = value))
     if known.generation != h.generation or known.current != value:
         return EditHistory(generation = h.generation, current = value)
     known
@@ -337,10 +337,7 @@ def int maxUndoGroups():
 
 # Puts a field's undo history, caret and anchor back as they were (an edit the control did not accept).
 def void restoreEditState(mut Runtime rt, Handle h, EditHistory? history, int caret, int anchor):
-    if let past = history:
-        rt.histories[h.id] = past
-    else:
-        rt.histories.remove(h.id)
+    rt.setHistory(h, history)
     moveCaret(rt, h, caret, anchor)
 
 def void recordEdit(mut Runtime rt, Handle h, string before, int caretBefore, int a, int b, string insert, string after):
@@ -359,7 +356,7 @@ def void recordEdit(mut Runtime rt, Handle h, string before, int caretBefore, in
     hist.current = after
     hist.lastKind = kind
     hist.expectCaret = a + insert.graphemeCount
-    rt.histories[h.id] = hist
+    rt.setHistory(h, hist)
 
 # Steps the focused field back one undo group (a normal accepted edit: the binding is written). False when there is
 # nothing to undo (or no enabled focused field).
@@ -404,9 +401,9 @@ def bool stepHistory(mut Runtime rt, Builder host, bool backwards):
     hist.current = target
     hist.lastKind = ""
     hist.expectCaret = -1
-    let EditHistory? priorHistory = rt.histories[f.id]
+    let EditHistory? priorHistory = rt.historyOf(f)
     let priorAnchor = anchorOf(rt, f, value.graphemeCount, here)
-    rt.histories[f.id] = hist
+    rt.setHistory(f, hist)
     let c = clampTo(targetCaret, 0, target.graphemeCount)
     moveCaret(rt, f, c, c)
     let accepted = act(rt, host, f, "setText", target)
@@ -422,7 +419,7 @@ def bool replaceRange(mut Runtime rt, Builder host, Handle h, Mounted node, int 
     let next = "{text.graphemeSlice(0, a)}{insert}{text.graphemeSlice(b, len)}"
     let caretBefore = caretOf(rt, h, len)
     let anchorBefore = anchorOf(rt, h, len, caretBefore)
-    let EditHistory? priorHistory = rt.histories[h.id]
+    let EditHistory? priorHistory = rt.historyOf(h)
     if next != text:
         recordEdit(rt, h, text, caretBefore, a, b, insert, next)
     moveCaret(rt, h, a + insert.graphemeCount, a + insert.graphemeCount)
@@ -1757,9 +1754,9 @@ pub def bool applyScrollRequests(mut Runtime rt, Builder host, Placed placed):
         if let node = rt.find(v.id):
             let name = v.props["anchor"] else ("")
             let stamp = "{node.generation}|{name}|{numOf(v, "request")}"
-            if (rt.scrollApplied[v.id] else ("")) != stamp:
+            if rt.scrollAppliedOf(v.id, node.generation) != stamp:
                 if let a = anchorIn(v, name):
-                    rt.scrollApplied[v.id] = stamp
+                    rt.setScrollApplied(v.id, node.generation, stamp)
                     let vertical = (v.props["axis"] else ("Vertical")) == "Vertical"
                     var delta = a.x - v.x
                     if vertical:

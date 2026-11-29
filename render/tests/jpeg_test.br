@@ -2,7 +2,7 @@
 # from each (fixtures/*.rgb). The float inverse DCT and the chroma resampling differ from libjpeg's in rounding only,
 # so the comparison allows a few levels. Run from this directory: boring run jpeg_test.br
 
-use render.display_list.*
+use boring.render.*
 use render.jpeg.*
 
 # [largest, summed] per-channel difference between a decoded picture and Pillow's RGB bytes

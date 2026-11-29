@@ -4,9 +4,8 @@
 use boring.ui.*
 use ui.core.*
 use ui.layout.*
-use render.display_list.*
+use boring.render.*
 use ui.scene.*
-use render.raster.*
 use todo.todo.*
 
 struct AppRoot as ViewBuilder:

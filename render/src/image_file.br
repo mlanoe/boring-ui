@@ -3,7 +3,7 @@
 # (display_list.br). The bitmap's `name` is the string a `DrawImage` command carries (the `Image` view's `source`), so a
 # window keeps one list of loaded files.
 
-use render.display_list.*
+use boring.render.*
 use render.png.*
 use render.jpeg.*
 

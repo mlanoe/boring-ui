@@ -18,9 +18,8 @@ use ui.animator.*
 use ui.accessibility.*
 use ui.mobile.*
 use ui.system_settings.*
-use render.display_list.*
+use boring.render.*
 use render.scale.*
-use render.raster_font.*
 use render.image_file.*
 
 # ── IME byte-offset to grapheme conversion ───────────────────────────────────────────────────────

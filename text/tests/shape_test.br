@@ -1,8 +1,7 @@
 # Text engine (src/engine.br). Build and run: tests/run_tests.sh (needs `boring build`: it calls swash).
 
 use text.engine.*
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 use text.glyph_run.*
 use text.fonts.*
 use text.measurer.*

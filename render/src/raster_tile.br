@@ -21,9 +21,7 @@
 # The evaluator below is the per-pixel kernel's, verbatim (a kernel cannot share helper methods across kernels on
 # every target); keep the two in step.
 
-use render.display_list.*
-use render.raster.*
-use render.raster_font.*
+use boring.render.*
 use render.raster_gpu.*
 
 kernel TileKernel:

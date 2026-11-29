@@ -14,7 +14,7 @@
 # the inverse transform is floating point (libjpeg uses an integer one) and chroma is upsampled with the same triangle
 # ("fancy") filter for 2x factors and bilinear sampling otherwise, so a test against libjpeg allows a few LSBs.
 
-use render.display_list.*
+use boring.render.*
 
 # ── tables ────────────────────────────────────────────────────────────────────────────────────────
 

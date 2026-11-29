@@ -2,7 +2,7 @@
 # deflate blocks, against pixel checksums computed by an independent encoder (fixtures/, see CHECKSUMS.txt: name,
 # checksum, width, height, first pixel, last pixel). Run from this directory: boring run png_test.br
 
-use render.display_list.*
+use boring.render.*
 use render.png.*
 
 # sum over i of pixel[i] * (i % 251 + 1), mod 1000003: order- and value-sensitive, cheap to recompute

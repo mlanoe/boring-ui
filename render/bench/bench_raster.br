@@ -5,8 +5,7 @@
 # text (about 60 glyph commands), the way a settings or list screen is made.
 
 use std.time.Instant
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 use render.raster_gpu.*
 use render.raster_tile.*
 

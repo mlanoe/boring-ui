@@ -7,7 +7,7 @@ use ui.layout.*
 use ui.scene.*
 use ui.events.*
 use ui.theme.*
-use render.display_list.*
+use boring.render.*
 
 # a pill-shaped button in a tint, with white text
 struct PillButton as ControlStyle:

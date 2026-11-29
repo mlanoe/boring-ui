@@ -1,4 +1,5 @@
 use boring.ui.*
+use boring.ecs_world.*
 use ui.theme.*
 use ui.anim.*
 use ui.layout.*
@@ -247,8 +248,7 @@ pub struct ViewRoot as Builder:
 # What the runtime keeps per mounted id, outside the tree: the named-int slot map, and — for a
 # composite view — the typed `V__State` (behind `StateBox`), which lives exactly as long as the
 # identity. The tree itself (`Mounted.children`) is plain owned data; nothing aliases it.
-struct Meta:
-    int generation
+struct Meta as Component:
     var mut {string=int} slots = {=}
     var StateBox? state = nil
     # An `OnTask` node's current run: `taskGen` is the private task-run generation (bumped on every
@@ -392,7 +392,7 @@ pub struct Momentum:
 # Undo history of one TextField identity (draft, "Accepted value, editing buffer, and IME"): snapshots of the accepted
 # value (and the caret to restore) before each undo group, the redo side, and what grouping needs to know about the
 # last edit. It lives with the mounted control and is dropped on unmount.
-pub struct EditHistory:
+pub struct EditHistory as Component:
     pub int generation
     pub var mut [string] undoText = []
     pub var mut [int] undoCaret = []
@@ -402,6 +402,9 @@ pub struct EditHistory:
     pub var string current = ""
     pub var string lastKind = ""
     pub var int expectCaret = -1
+
+struct ScrollApplied as Component:
+    pub string stamp = ""
 
 # What layout remembers between frames about the rows of long `List`s (layout.br, "Windowed lists"): the height each row last
 # measured, by list id and row key, and the width those heights were measured under, by list id.
@@ -510,16 +513,12 @@ pub struct Runtime:
     pub var PanState? pan = nil
     # The touch in progress, if any (see `touchDown`).
     pub var TouchGesture? gesture = nil
-    # Per-TextField undo/redo history, keyed by mounted id (generation-checked; dropped when the node unmounts).
-    pub var mut {int=EditHistory} histories = {=}
     pub var mut [KeyObserver] keyObservers = []
     # Subtrees waiting for their animated removal to finish (see `Retired`).
     pub var mut [Retired] retired = []
     # Modal presentation: the ids of the `Sheet` nodes that are presented, outermost first, and the focus
     # each one displaced (restored on dismissal while that control still exists and is enabled).
     pub var [int] openSheets = []
-    # The programmatic-scroll request each `Scroll` last had applied (events.br `applyScrollRequests`), by node id: "generation|anchor|request".
-    pub var mut {int=string} scrollApplied = {=}
     pub var [Handle] focusReturn = []
     # Animation metadata of the transactions (draft: "An ordinary library function establishes animation
     # metadata on the current UI transaction"): `animate` / `withoutAnimation` record theirs in
@@ -535,10 +534,40 @@ pub struct Runtime:
     pub var int partialPasses = 0 # update passes that re-expanded only the invalidated subtrees
     # Ids that still owe their `OnMount` hook (created by a commit, hook not run yet), in order.
     var mut [int] pendingMount = []
-    var int nextId = 1
-    var int nextGeneration = 1
-    var mut [int] freeIds = []
-    var mut {int=Meta} meta = {=}
+    var World world = World.startingAt(1)
+
+    req Meta? metaFor(Entity e):
+        if let comp = world.getActorComponent(e, "Meta"):
+            return comp as Meta
+        nil
+
+    req Meta? metaAt(int id):
+        if let e = world.entityAt(id):
+            return self.metaFor(e)
+        nil
+
+    pub req EditHistory? historyOf(Handle h):
+        if let comp = world.getComponent(Entity(id = h.id, generation = h.generation), "EditHistory"):
+            return comp as EditHistory
+        nil
+
+    pub def void setHistory(Handle h, EditHistory? hist):
+        let e = Entity(id = h.id, generation = h.generation)
+        if let hval = hist:
+            let box'shared = hval
+            world.insertComponent(e, "EditHistory", box)
+        else:
+            world.removeComponent(e, "EditHistory")
+
+    pub req string scrollAppliedOf(int id, int generation):
+        if let comp = world.getComponent(Entity(id = id, generation = generation), "ScrollApplied"):
+            if let sa = comp as ScrollApplied:
+                return sa.stamp
+        ""
+
+    pub def void setScrollApplied(int id, int generation, string stamp):
+        let sa'shared = ScrollApplied(stamp = stamp)
+        world.insertComponent(Entity(id = id, generation = generation), "ScrollApplied", sa)
 
     # ── error reporting ───────────────────────────────────────────────────────
 
@@ -622,6 +651,7 @@ pub struct Runtime:
 
     def void finishPass(Pass ctx):
         self.commit(ctx)
+        world.flushFreeIds()
         for id in ctx.fresh:
             self.pendingMount.push(id)
 
@@ -676,20 +706,11 @@ pub struct Runtime:
         self.pruneSelection()
         self.flush(b)
 
-    def int fresh():
-        if self.freeIds.length > 0:
-            let reused = self.freeIds[self.freeIds.length - 1]
-            _ = self.freeIds.pop()
-            return reused
-        let id = nextId
-        nextId += 1
-        id
-
     def Mounted create(Desc d, int site, mut Pass ctx, [EnvValue] scope):
-        let id = self.fresh()
-        mut node = Mounted(id = id, generation = nextGeneration, kind = d.kind, site = site, key = d.key)
-        mut info = Meta(generation = nextGeneration)
-        nextGeneration += 1
+        let e = world.spawnEmpty()
+        let id = e.id
+        mut node = Mounted(id = id, generation = e.generation, kind = d.kind, site = site, key = d.key)
+        mut info'actor = Meta()
         node.props = d.props
         node.control = d.control
         node.theme = themeIn(scope)
@@ -697,8 +718,8 @@ pub struct Runtime:
         ctx.fresh.push(id)
         if let v = d.view:
             node.view = v
-            info.state = v.newOwnedState(StateOwner(id = id, generation = info.generation, sink = sink))
-        meta[id] = info
+            info.state = v.newOwnedState(StateOwner(id = id, generation = e.generation, sink = sink))
+        world.insertActorComponent(e, "Meta", info)
         let kids = self.childrenOf(id, d, scope)
         let below = self.scopeBelow(d, scope)
         if self.checked(kids, d.kind):
@@ -748,7 +769,7 @@ pub struct Runtime:
 
     def [Desc] plainChildren(int id, Desc d, [EnvValue] scope):
         if let v = d.view:
-            if let info = meta[id]:
+            if let info = self.metaAt(id):
                 if let st = info.state:
                     return [self.expanded(v, st, scope)]
             return [self.expanded(v, NoState(), scope)]
@@ -1017,13 +1038,11 @@ pub struct Runtime:
                 let before = sink.reports
                 self.dispatch(node, "unmount", "")
                 self.settle(before)
-        meta.remove(node.id)
-        histories.remove(node.id)
         if let m = momentum:
             if m.node == node.id:
                 momentum = nil
         self.dropObservers(node.id)
-        freeIds.push(node.id)
+        world.despawnDeferred(Entity(id = node.id, generation = node.generation))
 
     # Registers `handler` for keys passing through node `h`: capture (before the target's default) or bubble (after).
     def bool observeKeys(Handle h, bool capture, KeyHandler handler):
@@ -1076,24 +1095,23 @@ pub struct Runtime:
     # ── handles and writes ────────────────────────────────────────────────────
 
     req Handle? handle(int id):
-        if let info = meta[id]:
-            return Handle(id = id, generation = info.generation)
+        if let e = world.entityAt(id):
+            return Handle(id = e.id, generation = e.generation)
         nil
 
     req bool valid(Handle h):
-        if let info = meta[h.id]:
-            return info.generation == h.generation
-        false
+        world.isAlive(Entity(id = h.id, generation = h.generation))
 
     # A write through a stale handle is a no-op (and is reported), never an access to whatever
     # node later reuses the id.
     def bool write(Handle h, string slot, int value):
-        if !self.valid(h):
-            self.report("stale", "stale write to {h.id}.{slot}", -1)
-            return false
-        meta[h.id].slots[slot] = value
-        _ = dirty.add(h.id)
-        true
+        if let found = self.metaFor(Entity(id = h.id, generation = h.generation)):
+            mut info = found
+            info.slots[slot] = value
+            _ = dirty.add(h.id)
+            return true
+        self.report("stale", "stale write to {h.id}.{slot}", -1)
+        false
 
     req Mounted? find(int id):
         if let r = root:
@@ -1122,9 +1140,8 @@ pub struct Runtime:
             self.invalidateRoot()
         for i in 0..<sink.ids.length:
             let id = sink.ids[i]
-            if let info = meta[id]:
-                if info.generation == sink.generations[i]:
-                    _ = dirty.add(id)
+            if world.isAlive(Entity(id = id, generation = sink.generations[i])):
+                _ = dirty.add(id)
         sink.clear()
 
     def bool anyDirty():
@@ -1139,9 +1156,7 @@ pub struct Runtime:
 
     # The typed state of a composite view's mounted node (downcast it with `as V__State`).
     req StateBox? stateOf(Handle h):
-        if !self.valid(h):
-            return nil
-        if let info = meta[h.id]:
+        if let info = self.metaFor(Entity(id = h.id, generation = h.generation)):
             if let st = info.state:
                 return st
         nil
@@ -1155,9 +1170,7 @@ pub struct Runtime:
         true
 
     req int? read(Handle h, string slot):
-        if !self.valid(h):
-            return nil
-        if let info = meta[h.id]:
+        if let info = self.metaFor(Entity(id = h.id, generation = h.generation)):
             return info.slots[slot]
         nil
 
@@ -1506,7 +1519,7 @@ pub struct Runtime:
     def int commitProjectionsIn(Mounted n):
         var stale = 0
         if let v = n.view:
-            if let info = meta[n.id]:
+            if let info = self.metaFor(Entity(id = n.id, generation = n.generation)):
                 if let st = info.state:
                     stale += v.commitProjectionsIn(st)
         for c in n.children:
@@ -1556,18 +1569,18 @@ pub struct Runtime:
 
     def bool startTasksIn(Mounted n):
         if n.kind == "OnTask":
-            if let info = meta[n.id]:
+            if let found = self.metaFor(Entity(id = n.id, generation = n.generation)):
+                mut info = found
                 let id = n.props["id"] else ("")
                 if !info.taskStarted or info.taskId != id:
-                    # Read everything off `info` first: it aliases the entry the writes below update.
                     let previous = info.taskGen
                     let next = previous + 1
-                    let nodeGeneration = info.generation
+                    let nodeGeneration = n.generation
                     if info.taskStarted:
                         events.push("task cancel {n.kind}#{n.id} run {previous}")
-                    meta[n.id].taskGen = next
-                    meta[n.id].taskStarted = true
-                    meta[n.id].taskId = id
+                    info.taskGen = next
+                    info.taskStarted = true
+                    info.taskId = id
                     let run = TaskRun(node = n.id, nodeGeneration = nodeGeneration, generation = next, id = id)
                     events.push("task start {n.kind}#{n.id} run {run.generation}")
                     let before = sink.reports
@@ -1586,10 +1599,11 @@ pub struct Runtime:
     # Cancels every started run in a subtree (before its unmount hooks): the generations go stale.
     def void cancelTasks(Mounted n):
         if n.kind == "OnTask":
-            if let info = meta[n.id]:
+            if let found = self.metaFor(Entity(id = n.id, generation = n.generation)):
+                mut info = found
                 if info.taskStarted:
                     let previous = info.taskGen
-                    meta[n.id].taskGen = previous + 1
+                    info.taskGen = previous + 1
                     events.push("task cancel {n.kind}#{n.id} run {previous}")
         for c in n.children:
             self.cancelTasks(c)
@@ -1598,8 +1612,8 @@ pub struct Runtime:
     # later start/cancellation superseded it. Nothing waits for a task: a stale one just stops
     # being able to touch state.
     req bool isCurrent(TaskRun run):
-        if let info = meta[run.node]:
-            return info.generation == run.nodeGeneration and info.taskGen == run.generation
+        if let info = self.metaFor(Entity(id = run.node, generation = run.nodeGeneration)):
+            return info.taskGen == run.generation
         false
 
     # Delivers a task's late result: `action` runs as one event transaction (one update pass) if

@@ -9,7 +9,7 @@ use ui.layout.*
 use ui.scene.*
 use ui.theme.*
 use ui.events.*
-use render.display_list.*
+use boring.render.*
 use render.scale.*
 use render.raster_tile.*
 use todo.todo.*

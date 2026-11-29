@@ -1,7 +1,6 @@
 # DrawGlyph and the glyph atlas in the CPU reference rasterizer. Run: boring run tests/glyph_test.br
 
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 
 # a 2x2 mask: full, half / none, full; its top-left corner sits 1 px right of the pen and 2 px above the baseline
 mut atlas = GlyphAtlas()

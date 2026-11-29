@@ -26,9 +26,7 @@
 # Everything the kernel calls is a top-level function over float32 scalars (the one helper shape that every
 # target accepts: `boring run`, `--target simd`, `--target wgpu`).
 
-use render.display_list.*
-use render.raster.*
-use render.raster_font.*
+use boring.render.*
 
 pub let MAX_DEPTH = 4
 

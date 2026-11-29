@@ -13,7 +13,7 @@
 # Hit region = a node's layout bounds intersected with ancestor clips: visible overflow never enlarges
 # it. Children are tested front to back (reverse paint order), so the topmost wins.
 
-use render.display_list.*
+use boring.render.*
 use ui.scrollbar.*
 use ui.layout.*
 use ui.theme.*

@@ -2,9 +2,7 @@
 # Run with bench/run_stages.sh on `--target wgpu`.
 
 use std.time.Instant
-use render.display_list.*
-use render.raster.*
-use render.raster_font.*
+use boring.render.*
 use render.raster_gpu.*
 use render.raster_tile.*
 

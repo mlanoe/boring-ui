@@ -6,7 +6,7 @@ use ui.layout.*
 use ui.scene.*
 use ui.theme.*
 use ui.window.*
-use render.display_list.*
+use boring.render.*
 use render.scale.*
 use render.raster_gpu.*
 use text.fonts.*

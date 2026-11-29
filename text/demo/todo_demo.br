@@ -6,7 +6,7 @@ use ui.core.*
 use ui.layout.*
 use ui.scene.*
 use ui.theme.*
-use render.raster.*
+use boring.render.*
 use text.glyph_run.*
 use text.measurer.*
 use text.fonts.*

@@ -23,7 +23,7 @@
 # Not here yet: adaptive spacing pairs, styles that return a view subtree (`<View> body(Context)`), per-control `.style(...)` and inherited `.buttonStyle(...)` providers.
 
 use boring.ui.*
-use render.display_list.*
+use boring.render.*
 
 pub enum ColorRole:
     WindowBackground

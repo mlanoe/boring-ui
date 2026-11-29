@@ -1,6 +1,6 @@
 # Display-list scaling (src/scale.br). Run: boring run tests/scale_test.br
 
-use render.display_list.*
+use boring.render.*
 use render.scale.*
 
 let list = [

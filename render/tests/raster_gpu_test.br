@@ -3,8 +3,7 @@
 # Run: boring run tests/raster_gpu_test.br   (kernels are simulated sequentially on the CPU there; also
 # `boring build --target simd` and `--target wgpu` for the real thing)
 
-use render.display_list.*
-use render.raster.*
+use boring.render.*
 use render.raster_gpu.*
 
 def Command rect(float x, float y, float w, float h, string hex):

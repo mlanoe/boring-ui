@@ -8,7 +8,7 @@ use ui.scene.*
 use ui.events.*
 use ui.semantics.*
 use ui.theme.*
-use render.display_list.*
+use boring.render.*
 
 # a button whose presentation is its label, bold, in a padded rounded card (the label is the subtree's, not the host's)
 struct CardButton as ControlStyle:

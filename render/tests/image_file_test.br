@@ -1,6 +1,6 @@
 # PPM, PNG and JPEG loading by signature (src/image_file.br). Run from render/tests: boring run image_file_test.br
 
-use render.display_list.*
+use boring.render.*
 use render.image_file.*
 
 # 2 x 1: red, then blue; a comment in the header (the ASCII of `P6\n# two texels\n2 1\n255\n`)

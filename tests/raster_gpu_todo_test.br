@@ -6,9 +6,8 @@
 use boring.ui.*
 use ui.core.*
 use ui.layout.*
-use render.display_list.*
+use boring.render.*
 use ui.scene.*
-use render.raster.*
 use render.raster_gpu.*
 use todo.todo.*
 
