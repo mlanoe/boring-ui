@@ -1,6 +1,6 @@
 # The core driving real lowered `view`s: typed `state` lives in the mounted node (behind
 # `StateBox`), survives rebuilds and keyed reorders, and dies with the identity.
-# Interpreter only — see README ("Not here yet").
+# Interpreter only â€” see README ("Not here yet").
 # Run: boring run tests/core_views_test.br
 
 use boring.ui.*
@@ -58,7 +58,7 @@ var host = ViewRoot(inner = builder)
 mut rt = Runtime()
 rt.start(host)
 
-# Page → Column → one KeyedGroup per id → Counter → its body's Column → Text.
+# Page â†’ Column â†’ one KeyedGroup per id â†’ Counter â†’ its body's Column â†’ Text.
 assert_eq(rt.show(), "Page#1[Column#2[KeyedGroup#3@a[Counter#4[Column#5[Text#6]]], KeyedGroup#7@b[Counter#8[Column#9[Text#10]]]]]")
 
 # Mutate Counter a's *typed* state, then rebuild: its body now expands to a Row.
@@ -86,8 +86,8 @@ host = ViewRoot(inner = PageBuilder(model = model))   # the builder holds its ow
 let cb = rt.handle(8) else (Handle(id = -1, generation = -1))
 rt.invalidateRoot()
 _ = rt.flush(host)
-# Ids are recycled (the re-added Counter reuses #4) but its state is brand new — still a Column, not a
-# Row — and the old handle to #4 stays stale.
+# Ids are recycled (the re-added Counter reuses #4) but its state is brand new â€” still a Column, not a
+# Row â€” and the old handle to #4 stays stale.
 assert_eq(rt.show(), "Page#1[Column#2[KeyedGroup#7@b[Counter#8[Column#9[Text#10]]], KeyedGroup#3@a[Counter#4[Column#11[Text#12]]]]]")
 assert(!rt.valid(ca), "a stale handle does not alias the node that reused its id")
 

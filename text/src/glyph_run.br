@@ -12,9 +12,9 @@ pub struct GlyphCache:
     pub let [[uint8]] fallbacks = []
     # the bold, italic and bold italic cuts of `font` (style 1, 2, 3); a missing or empty entry means the regular font
     pub let [[uint8]] styled = []
-    pub var mut GlyphAtlas atlas = GlyphAtlas()
+    pub mut GlyphAtlas atlas = GlyphAtlas()
     # "<style>:<font>:<glyph id>@<size>+<subpixel bin>" -> index in `atlas`, or -1 for a glyph with no image (a space)
-    var mut {string=int} index = {=}
+    mut {string=int} index = {=}
 
     # The atlas index of `glyph` at `size`, rasterizing it on first use; -1 when it has no image.
     # `bin` (0..<SUBPIXEL_BINS) is the pen's quarter-pixel position: the mask is rendered shifted by it.
@@ -62,7 +62,7 @@ pub struct GlyphCache:
 
     # `draw` in a style: 1 bold, 2 italic, 3 both (the regular font where the cut is missing).
     def [Command] drawStyled(string text, float size, int style, float x, float baseline, string hex):
-        var mut out = [] as [Command]
+        mut out = [] as [Command]
         var shaped = [] as [PlacedGlyph]
         if self.hasCut(style):
             shaped = shapeBidi(self.styled[style - 1], self.fallbacks, text, size)
@@ -85,7 +85,7 @@ pub struct GlyphCache:
 # (split on newlines) takes a line box of the command's height `h` (the font size) and sits with the font's
 # ascent-plus-descent centred in it. Everything else is kept in order.
 pub def [Command] glyphify([Command] list, mut GlyphCache cache):
-    var mut out = [] as [Command]
+    mut out = [] as [Command]
     for c in list:
         if c.kind == "DrawText":
             let m = cache.metricsFor(c.h, c.style)

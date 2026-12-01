@@ -1,8 +1,8 @@
 # boring-ui headless accessibility tree (docs/design-notes/boring-ui-draft.md, "Accessibility
 # semantics"). Layer 3: a backend-neutral semantic tree derived from the same committed `Placed`
-# tree as layout and painting — not inferred from pixels, no platform API.
+# tree as layout and painting â€” not inferred from pixels, no platform API.
 #
-# Every node has a stable id (the mounted node's id — a keyed reorder moves the existing semantic
+# Every node has a stable id (the mounted node's id â€” a keyed reorder moves the existing semantic
 # node), a role, optional name/value/hint/heading level, state, window-coordinate bounds, ordered
 # children and supported actions. Layout wrappers, `Row`/`Column`, composite views and keyed groups
 # are transparent: their semantic children attach to the nearest semantic ancestor, in structural
@@ -38,13 +38,13 @@ pub struct SemNode:
     # A row of a windowed list that is not laid out (no content yet): it exists, with its bounds, and offers "scrollIntoView".
     pub var bool placeholder = false
     pub var mut [string] actions = []
-    pub var mut [mut SemNode] children = []
+    pub mut [mut SemNode] children = []
 
 pub struct Semantics:
-    pub var mut [mut SemNode] roots = []
+    pub mut [mut SemNode] roots = []
     # Development validation errors (draft: an unlabeled interactive node, a modifier that does not
     # have exactly one element to apply to). The node stays in the tree so it remains operable.
-    pub var mut [string] errors = []
+    pub mut [string] errors = []
 
 def mut SemNode node(Placed p, string role):
     mut n = SemNode(id = p.id, role = role, x = p.x, y = p.y, w = p.w, h = p.h)
@@ -65,7 +65,7 @@ def walk(Placed p, mut [mut SemNode] out, mut [string] errors, bool off):
     if k == "AccessibilityHidden":
         return
     # The wrapper a List style's decoration makes (core.br `decorated`): presentation only, like a Button's or a TextField's subtree
-    # (which the control's own node stands for) — only the list, its last child, is exposed.
+    # (which the control's own node stands for) â€” only the list, its last child, is exposed.
     if (p.props["decorated"] else ("false")) == "true":
         if p.children.length > 0:
             walk(p.children[p.children.length - 1], out, errors, off)
@@ -137,7 +137,7 @@ def walk(Placed p, mut [mut SemNode] out, mut [string] errors, bool off):
         for c in p.children:
             walk(c, inner, errors, off)
         if inner.length != 1:
-            errors.push("{k} (node {p.id}) needs exactly one semantic element, found {inner.length} — wrap them in AccessibilityGroup")
+            errors.push("{k} (node {p.id}) needs exactly one semantic element, found {inner.length} â€” wrap them in AccessibilityGroup")
             for n in inner:
                 out.push(n)
             return
@@ -197,7 +197,7 @@ def walk(Placed p, mut [mut SemNode] out, mut [string] errors, bool off):
         for c in p.children:
             walk(c, out, errors, nowOff)
         return
-    # Everything else (layout wrappers, stacks, composite views, backgrounds, clips, …) is transparent.
+    # Everything else (layout wrappers, stacks, composite views, backgrounds, clips, â€¦) is transparent.
     for c in p.children:
         walk(c, out, errors, off)
 

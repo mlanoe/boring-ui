@@ -337,7 +337,10 @@ def int maxUndoGroups():
 
 # Puts a field's undo history, caret and anchor back as they were (an edit the control did not accept).
 def void restoreEditState(mut Runtime rt, Handle h, EditHistory? history, int caret, int anchor):
-    rt.setHistory(h, history)
+    if let past = history:
+        rt.setHistory(h, past)
+    else:
+        rt.clearHistory(h)
     moveCaret(rt, h, caret, anchor)
 
 def void recordEdit(mut Runtime rt, Handle h, string before, int caretBefore, int a, int b, string insert, string after):

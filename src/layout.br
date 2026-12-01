@@ -1,6 +1,6 @@
 # boring-ui headless layout (docs/design-notes/boring-ui-draft.md, "Layout and modifier
 # composition"): size negotiation and placement over the mounted tree produced by `core.br`.
-# Layer 3, first slice. No text shaping, rendering or platform input — text is measured with a
+# Layer 3, first slice. No text shaping, rendering or platform input â€” text is measured with a
 # deterministic fixture font (every character `charWidth` wide, every line `lineHeight` tall) so
 # results are exact and golden-testable.
 #
@@ -38,7 +38,7 @@ pub struct Size:
     pub float w
     pub float h
 
-# A proposal: each axis independently specified or `nil` (unspecified — "your ideal size").
+# A proposal: each axis independently specified or `nil` (unspecified â€” "your ideal size").
 pub struct Prop:
     pub float? w = nil
     pub float? h = nil
@@ -50,7 +50,7 @@ pub struct Span:
     pub float max
 
 # A placed node, in window coordinates. Transparent nodes (composite views) share their body's frame;
-# `KeyedGroup` nodes do not appear — their items are the stack's children directly.
+# `KeyedGroup` nodes do not appear â€” their items are the stack's children directly.
 # An interpolated override of one of a node's props (an `Opacity`'s value, a `Background`'s color) while an
 # animation is running; painting reads it before the prop.
 pub struct PropValue:
@@ -65,7 +65,7 @@ pub struct Placed:
     pub float w
     pub float h
     pub var mut {string=string} props = {=}
-    pub var mut [Placed] children = []
+    pub mut [Placed] children = []
     # The theme this node resolved against (the nearest provider above it), for painting.
     pub var Theme theme = Theme()
     # A `List` row: the identity key of the keyed `for` iteration this node came from ("" elsewhere).
@@ -87,16 +87,16 @@ pub struct PlacedEntry:
 # their sizes, and placing asks again, so without this a node is negotiated once per question per level (the cost grows with
 # the depth of the tree). A pass never outlives its tree: a fresh `Memo` per `layout`, `measure` or `place` call.
 struct Memo:
-    var mut {string=Size} sizes = {=}
-    var mut {string=Span} spans = {=}
-    var mut {string=Neg} negs = {=}
+    mut {string=Size} sizes = {=}
+    mut {string=Span} spans = {=}
+    mut {string=Neg} negs = {=}
     # Windowed lists (see "Windowed lists"): only `layout` over a runtime turns this on, `measure` and `place` stay exact.
     var bool windowed = false
-    var mut LayoutMemory'actor memory = LayoutMemory()
+    mut LayoutMemory'actor memory = LayoutMemory()
     # A windowed list's rows and their keys, flattened once per pass (flattening clones every row's subtree), and the heights
     # `rowHeights` worked out for it by list id and width.
-    var mut {int=Slots} listSlots = {=}
-    var mut {string=[float]} listHeights = {=}
+    mut {int=Slots} listSlots = {=}
+    mut {string=[float]} listHeights = {=}
 
 def string axisKey(float? v):
     if let x = v:
@@ -104,9 +104,9 @@ def string axisKey(float? v):
     "-"
 
 struct Neg:
-    var mut [Mounted] items = []
-    var mut [float] mains = []
-    var mut [Size] sizes = []
+    mut [Mounted] items = []
+    mut [float] mains = []
+    mut [Size] sizes = []
     var float gap = 0.0
     var float total = 0.0
     var float cross = 0.0
@@ -127,7 +127,7 @@ def float clampTo(float v, float lo, float hi):
 def float nonNeg(float v):
     maxOf(v, 0.0)
 
-# ── props ─────────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ props â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def float? numProp(Mounted n, string key):
     if let s = n.props[key]:
@@ -238,7 +238,7 @@ def [string] flattenKeys(Mounted n):
             out.push("")
     out
 
-# ── text (fixture font) ───────────────────────────────────────────────────────────────────────
+# â”€â”€ text (fixture font) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # The fixture font: a cell is `size / 2` wide and `size` tall, so `Body` (16) is the 8 x 16 cell of
 # `charWidth` x `lineHeight`.
@@ -326,10 +326,10 @@ def [string] words(string s):
             out.push(w)
     out
 
-# ── line breaking ─────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ line breaking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Where a line may break comes from the measurer (`TextMeasurer.breakPoints`): the text engine answers with the Unicode
 # line-break rules (UAX #14), the fixture font with a small rule set (theme.br `ruleBreakPoints`). "\n" always breaks. A word
-# wider than the line overflows (it is never split inside: `lineLimit` truncates it with an ellipsis) — the usual
+# wider than the line overflows (it is never split inside: `lineLimit` truncates it with an ellipsis) â€” the usual
 # `overflow-wrap: normal`.
 
 # The pieces of a paragraph between break opportunities, spaces kept at the end of the piece they follow.
@@ -482,7 +482,7 @@ def float longestWordAt(TextMeasurer m, string content, float cell, int style):
         widest = maxOf(widest, textWidthAt(m, w, cell, style))
     widest
 
-# ── spans (min / ideal / max on one axis) ─────────────────────────────────────────────────────
+# â”€â”€ spans (min / ideal / max on one axis) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def Span fixedSpan(float v):
     Span(min = v, ideal = v, max = v)
@@ -647,7 +647,7 @@ def Span stackSpan(Mounted n, bool isRow, bool horiz, float? cross, mut Memo mem
     let neg = negotiate(n, isRow, cross, nil, memo)
     fixedSpan(neg.cross)
 
-# ── stack negotiation ─────────────────────────────────────────────────────────────────────────
+# â”€â”€ stack negotiation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def Prop proposal(bool horiz, float? main, float? cross):
     if horiz:
@@ -789,15 +789,15 @@ def float sumOf([float] xs):
 # (inside a `KeyedGroup`) child `inner[i]` of that child. `nested` is a `KeyedGroup` inside a `KeyedGroup`, which a list
 # never lays out by window.
 struct Slots:
-    var mut [int] outer = []
-    var mut [int] inner = []
-    var mut [int] ids = []
-    var mut [string] kinds = []
-    var mut [string] keys = []
+    mut [int] outer = []
+    mut [int] inner = []
+    mut [int] ids = []
+    mut [string] kinds = []
+    mut [string] keys = []
     var bool nested = false
 
-# ── windowed lists ────────────────────────────────────────────────────────────────────────────
-# A `List` of more than `windowedRows` rows measures and places only the rows near its viewport (± `windowMargin`): the other
+# â”€â”€ windowed lists â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# A `List` of more than `windowedRows` rows measures and places only the rows near its viewport (Â± `windowMargin`): the other
 # rows keep their identity, key and a position and size but no content (`Placed.props["virtual"] = "true"`, no children), so
 # keyboard navigation, selection and hit testing of the rows in view are unchanged and a frame no longer costs one
 # negotiation per row. The height of a row that is not measured is the one it last measured (kept by the runtime, per list and
@@ -854,7 +854,7 @@ def bool windows(Mounted n, mut Memo memo):
     let slots = slotsOf(n, memo)
     slots.keys.length > windowedRows and !slots.nested
 
-# ── layout cache ──────────────────────────────────────────────────────────────────────────────
+# â”€â”€ layout cache â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # A frame that changed little re-lays-out only what changed. `Mounted.rev` names one version of a subtree (id, generation, rev:
 # the runtime bumps `rev` on a node and its ancestors when props, theme, scroll or children change) and the runtime's
 # `LayoutMemory.epoch` names the state of the remembered row heights, so (id, generation, rev, epoch, size) fixes a placed
@@ -1014,7 +1014,7 @@ def void placeWindowed(Mounted n, mut Placed node, float x, float y, Size size, 
             node.children.push(stub)
         rowTop += hs[i]
 
-# ── measure ───────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ measure â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 pub def Size measure(Mounted n, Prop p):
     mut memo = Memo()
@@ -1172,7 +1172,7 @@ def Size measureFrame(Mounted n, Prop p, mut Memo memo):
         h = f
     Size(w = w, h = h)
 
-# ── place ─────────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ place â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def Placed placeChild(Mounted c, float x, float y, Size within, mut Memo memo):
     let cs = sizeOf(c, Prop(w = within.w, h = within.h), memo)

@@ -71,7 +71,7 @@ def Script scriptOf(string text):
 # Characters that have a mirror image, in pairs (opening then closing): at an odd bidi level these are drawn as their partner
 # (UAX #9 L4, Bidi_Mirrored): the opening parenthesis of a right-to-left run looks like ")". The shaper does not do it.
 def string mirrorPairs():
-    "()[]{{}}<>«»‹›⟨⟩⟦⟧⌈⌉⌊⌋〈〉《》「」『』【】〔〕〖〗〘〙〚〛"
+    "()[]{{}}<>Â«Â»â€¹â€ºâŸ¨âŸ©âŸ¦âŸ§âŒˆâŒ‰âŒŠâŒ‹ã€ˆã€‰ã€Šã€‹ã€Œã€ã€Žã€ã€ã€‘ã€”ã€•ã€–ã€—ã€˜ã€™ã€šã€›"
 
 # `text` as it is drawn in a right-to-left run: every paired bracket or quote swapped with its partner.
 pub def string mirrored(string text):
@@ -104,14 +104,14 @@ pub def [PlacedGlyph] shapeDir([uint8] fontBytes, string text, float size, bool 
     else:
         shaper.addStr(text)
     # the grapheme each UTF-8 byte of the text belongs to (the shaper reports a cluster's source as byte offsets)
-    var mut graphemeOfByte = [] as [int]
+    mut graphemeOfByte = [] as [int]
     for gi in 0..<text.graphemeCount:
         for b in 0..<utf8Length(text.graphemeSlice(gi, gi + 1)):
             graphemeOfByte.push(gi)
     graphemeOfByte.push(text.graphemeCount)
     # the glyphs in logical order, and where each cluster starts in that list (a cluster's glyphs stay together)
-    var mut logical = [] as [PlacedGlyph]
-    var mut starts = [] as [int]
+    mut logical = [] as [PlacedGlyph]
+    mut starts = [] as [int]
     shaper.shapeWith((cluster):
         starts.push(logical.length)
         let first = graphemeOfByte[cluster.source.start as int]
@@ -122,7 +122,7 @@ pub def [PlacedGlyph] shapeDir([uint8] fontBytes, string text, float size, bool 
             logical.push(PlacedGlyph(id = g.id as uint, x = 0.0, dx = g.x as float, dy = g.y as float, advance = g.advance as float, src = first, srcEnd = last))
     )
     # the shaper does not reverse a right-to-left run: clusters go last to first, glyphs inside one stay in logical order
-    var mut out = [] as [PlacedGlyph]
+    mut out = [] as [PlacedGlyph]
     var pen = 0.0
     var c = 0
     while c < starts.length:
@@ -177,7 +177,7 @@ pub def LineMetrics lineMetrics([uint8] fontBytes, float size):
     let m = shaper.metrics()
     LineMetrics(ascent = m.ascent as float, descent = m.descent as float, leading = m.leading as float)
 
-# ── font fallback ─────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ font fallback â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # Whether the font has a glyph for every character of `text`.
 pub def bool covers([uint8] fontBytes, string text):
@@ -225,7 +225,7 @@ pub def [PlacedGlyph] shapeWithFallbacksDir([uint8] primary, [[uint8]] fallbacks
     if fallbacks.length == 0:
         return shapeDir(primary, text, size, rtl)
     # the sub-runs in logical order: their glyphs (font set) shaped on their own
-    var mut parts = [] as [[PlacedGlyph]]
+    mut parts = [] as [[PlacedGlyph]]
     var run = ""
     var runFont = 0
     var runStart = 0
@@ -234,7 +234,7 @@ pub def [PlacedGlyph] shapeWithFallbacksDir([uint8] primary, [[uint8]] fallbacks
         let g = text.graphemeSlice(i, i + 1)
         let f = fontFor(primary, fallbacks, g)
         if run != "" and f != runFont:
-            var mut part = [] as [PlacedGlyph]
+            mut part = [] as [PlacedGlyph]
             for p in shapeAt(primary, fallbacks, runFont, run, size, rtl):
                 part.push(PlacedGlyph(id = p.id, font = runFont, x = p.x, dx = p.dx, dy = p.dy, advance = p.advance, src = p.src + runStart, srcEnd = p.srcEnd + runStart))
             parts.push(part)
@@ -243,11 +243,11 @@ pub def [PlacedGlyph] shapeWithFallbacksDir([uint8] primary, [[uint8]] fallbacks
         run = "{run}{g}"
         runFont = f
     if run != "":
-        var mut part = [] as [PlacedGlyph]
+        mut part = [] as [PlacedGlyph]
         for p in shapeAt(primary, fallbacks, runFont, run, size, rtl):
             part.push(PlacedGlyph(id = p.id, font = runFont, x = p.x, dx = p.dx, dy = p.dy, advance = p.advance, src = p.src + runStart, srcEnd = p.srcEnd + runStart))
         parts.push(part)
-    var mut out = [] as [PlacedGlyph]
+    mut out = [] as [PlacedGlyph]
     var pen = 0.0
     var n = 0
     while n < parts.length:
@@ -263,12 +263,12 @@ pub def [PlacedGlyph] shapeWithFallbacksDir([uint8] primary, [[uint8]] fallbacks
 # `shapeWithFallbacks` for one list of fonts (the first is the primary). Copies the fallbacks: for callers that do not hold
 # the primary apart (tests); the engine's own callers use `shapeWithFallbacks`.
 pub def [PlacedGlyph] shapeRuns([[uint8]] fonts, string text, float size):
-    var mut rest = [] as [[uint8]]
+    mut rest = [] as [[uint8]]
     for i in 1..<fonts.length:
         rest.push(fonts[i])
     shapeWithFallbacks(fonts[0], rest, text, size)
 
-# ── bidirectional text ────────────────────────────────────────────────────────────────────────────
+# â”€â”€ bidirectional text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # The length of `g` in UTF-8 bytes (`length` counts characters).
 def int utf8Length(string g):
@@ -298,7 +298,7 @@ pub def bool paragraphIsRtl(string text):
 # higher for nested runs (a number inside right-to-left text). The paragraph's base direction is its first strong letter.
 pub def [int] bidiLevels(string text):
     let info = BidiInfo.new(text, nil)
-    var mut levels = [] as [int]
+    mut levels = [] as [int]
     var byte = 0
     for i in 0..<text.graphemeCount:
         let cluster = text.graphemeSlice(i, i + 1)
@@ -310,7 +310,7 @@ pub def [int] bidiLevels(string text):
 # The visual order of items with embedding `levels` (UAX #9 L2): from the highest level down to the lowest odd one, every
 # maximal sequence of items at that level or above is reversed. Returns the item index at each visual position.
 def [int] visualOrder([int] levels):
-    var mut order = [] as [int]
+    mut order = [] as [int]
     var highest = 0
     var lowestOdd = 1000
     for i in 0..<levels.length:
@@ -354,9 +354,9 @@ pub def [PlacedGlyph] shapeBidi([uint8] primary, [[uint8]] fallbacks, string tex
     if highest == 0:
         return shapeWithFallbacks(primary, fallbacks, text, size)
     # runs of equal level, in logical order
-    var mut runText = [] as [string]
-    var mut runLevel = [] as [int]
-    var mut runFirst = [] as [int]
+    mut runText = [] as [string]
+    mut runLevel = [] as [int]
+    mut runFirst = [] as [int]
     var current = ""
     var currentLevel = levels[0]
     var currentFirst = 0
@@ -372,7 +372,7 @@ pub def [PlacedGlyph] shapeBidi([uint8] primary, [[uint8]] fallbacks, string tex
     runText.push(current)
     runLevel.push(currentLevel)
     runFirst.push(currentFirst)
-    var mut out = [] as [PlacedGlyph]
+    mut out = [] as [PlacedGlyph]
     var pen = 0.0
     for r in visualOrder(runLevel):
         let glyphs = shapeWithFallbacksDir(primary, fallbacks, runText[r], size, runLevel[r] % 2 == 1)
@@ -381,7 +381,7 @@ pub def [PlacedGlyph] shapeBidi([uint8] primary, [[uint8]] fallbacks, string tex
         pen += runWidth(glyphs)
     out
 
-# ── caret positions in shaped (bidirectional) text ────────────────────────────────────────────────
+# â”€â”€ caret positions in shaped (bidirectional) text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # Where each grapheme of a shaped text sits on the line: `left[i]` ..< `right[i]` in pixels from the line's origin, in
 # *logical* order (grapheme i of the string), whatever the visual order of the runs; `rtl[i]` says whether it belongs to a
@@ -393,9 +393,9 @@ pub struct CaretStops:
 
 pub def CaretStops caretStops([uint8] primary, [[uint8]] fallbacks, string text, float size):
     let n = text.graphemeCount
-    var mut left = [] as [float]
-    var mut right = [] as [float]
-    var mut rtl = [] as [bool]
+    mut left = [] as [float]
+    mut right = [] as [float]
+    mut rtl = [] as [bool]
     let levels = bidiLevels(text)
     for i in 0..<n:
         left.push(1000000000.0)
@@ -454,7 +454,7 @@ pub def float caretXIn([uint8] primary, [[uint8]] fallbacks, string text, float 
 # selection that crosses a direction change comes back as several.
 pub def [float] selectionSpansIn([uint8] primary, [[uint8]] fallbacks, string text, float size, int lo, int hi):
     let n = text.graphemeCount
-    var mut spans = [] as [float]
+    mut spans = [] as [float]
     if n == 0 or hi <= lo:
         return spans
     let stops = caretStops(primary, fallbacks, text, size)
@@ -465,7 +465,7 @@ pub def [float] selectionSpansIn([uint8] primary, [[uint8]] fallbacks, string te
     if to > n:
         to = n
     # the boxes of the range, ordered by position, merged where they touch
-    var mut order = [] as [int]
+    mut order = [] as [int]
     for i in from..<to:
         order.push(i)
     var a = 0
@@ -497,12 +497,12 @@ pub def [float] selectionSpansIn([uint8] primary, [[uint8]] fallbacks, string te
     spans.push(end)
     spans
 
-# ── line breaking ─────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ line breaking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # For each character of `text`: 0 no break is allowed before it, 1 a break is allowed before it (UAX #14, swash's analysis),
 # 2 a break is mandatory before it.
 pub def [int] lineBreakKinds(string text):
-    var mut kinds = [] as [int]
+    mut kinds = [] as [int]
     for item in analyze(text.chars()):
         let b = item.1
         var kind = 0
@@ -517,7 +517,7 @@ pub def [int] lineBreakKinds(string text):
 # to graphemes (a break is allowed or mandatory before a grapheme's first character).
 pub def [int] lineBreakPoints(string text):
     let kinds = lineBreakKinds(text)
-    var mut points = [] as [int]
+    mut points = [] as [int]
     var charAt = 0
     for i in 0..<text.graphemeCount:
         if i > 0 and charAt < kinds.length and kinds[charAt] >= 1:

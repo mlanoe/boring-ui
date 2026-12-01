@@ -1,5 +1,5 @@
-# Key dispatch phases (draft, "Event dispatch, capture, and errors"): capture root→target, the target's default
-# behaviour, bubble target→root; `stop` and `prevent` are independent.
+# Key dispatch phases (draft, "Event dispatch, capture, and errors"): capture rootâ†’target, the target's default
+# behaviour, bubble targetâ†’root; `stop` and `prevent` are independent.
 # Run: boring run tests/key_phase_test.br
 
 use boring.ui.*
@@ -7,7 +7,7 @@ use ui.core.*
 use ui.events.*
 
 struct Log:
-    var mut [string] lines = []
+    mut [string] lines = []
 
     def add(string line):
         lines.push(line)

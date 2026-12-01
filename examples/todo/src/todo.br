@@ -1,6 +1,6 @@
 # The first end-to-end boring-ui application: an editable todo list (docs/design-notes/
 # boring-ui-draft.md, "First implementation target"). Add an item in a modal `Sheet` with its own draft
-# state, edit an item in place, select, reorder and delete in a keyed `List` — with the state of
+# state, edit an item in place, select, reorder and delete in a keyed `List` â€” with the state of
 # surviving rows preserved. Driven headlessly by tests/todo_test.br; nothing here knows about a window.
 #
 # Deviations from the draft's sketch, each waiting on something not built yet:
@@ -13,8 +13,8 @@ use boring.ui.*
 
 pub struct Todo:
     pub int id
-    pub var mut Slot<string>'actor title
-    pub var mut Slot<bool>'actor completed
+    pub mut Slot<string>'actor title
+    pub mut Slot<bool>'actor completed
 
 pub Todo newTodo(int id, string title):
     Todo(id = id, title = Slot(value = title), completed = Slot(value = false))

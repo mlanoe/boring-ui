@@ -69,16 +69,16 @@ assert_eq(graphemeAtX(engineTheme.measurer, "WWW", 13.0, 16.0), 1)
 assert_eq(graphemeAtX(engineTheme.measurer, "WWW", 500.0, 16.0), 3)
 print "measurer ok"
 
-# ── font fallback: the primary sans font has no CJK, a second font takes those graphemes ──────────
+# â”€â”€ font fallback: the primary sans font has no CJK, a second font takes those graphemes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 let cjkFallbacks = systemFallbackFonts()
 assert(covers(font, "Hi"))
-assert(!covers(font, "你"))
+assert(!covers(font, "ä½ "))
 if cjkFallbacks.length > 0:
     let cjk = cjkFallbacks[0]
-    assert(covers(cjk, "你好"))
+    assert(covers(cjk, "ä½ å¥½"))
     let both = [font.clone(), cjk.clone()]
-    let mixed = shapeRuns(both, "Hi你好!", 20.0)
+    let mixed = shapeRuns(both, "Hiä½ å¥½!", 20.0)
     assert_eq(mixed.length, 5)
     assert_eq(mixed[0].font, 0)
     assert_eq(mixed[2].font, 1)
@@ -92,7 +92,7 @@ if cjkFallbacks.length > 0:
 
     # the cache rasterizes each glyph with the font that shaped it
     mut wide = GlyphCache(font = font.clone(), fallbacks = [cjk.clone()])
-    let drawn = wide.draw("Hi你", 20.0, 0.0, 18.0, "#000000")
+    let drawn = wide.draw("Hiä½ ", 20.0, 0.0, 18.0, "#000000")
     assert_eq(drawn.length, 3)
     let sheet = rasterizeWith(drawn, [], wide.atlas, 60, 24)
     var cjkInk = 0
@@ -104,7 +104,7 @@ if cjkFallbacks.length > 0:
 
     # and the measurer widens with it
     let fallbackTheme = Theme(measurer = EngineMeasurer(font = font.clone(), fallbacks = [cjk]))
-    assert(fallbackTheme.measurer.width("你好", 16.0) > 20.0)
+    assert(fallbackTheme.measurer.width("ä½ å¥½", 16.0) > 20.0)
 print "fallback ok"
 
 # subpixel positions: the same glyph at a pen shifted by half a pixel gets its own mask, and a pen within an eighth of a pixel
@@ -181,24 +181,24 @@ if cuts[0].length > 0:
     assert(boldInk > regularInk)
 # line breaking with the real font: proportional widths decide the lines, the truncated one ends with the one-glyph ellipsis
 let breakTheme = Theme(measurer = EngineMeasurer(font = systemSansFontOrEmpty()))
-assert_eq(breakTheme.measurer.ellipsis(), "…")
+assert_eq(breakTheme.measurer.ellipsis(), "â€¦")
 let narrowLines = shownLinesAt(breakTheme.measurer, "Implement the vertical slice", 120.0, nil, 8.0, 0)
 assert(narrowLines.length >= 2)
 for l in narrowLines:
     assert(breakTheme.measurer.widthStyled(l, 16.0, 0) <= 120.0)
 let cut = shownLinesAt(breakTheme.measurer, "Implement the vertical slice", 120.0, 1, 8.0, 0)
 assert_eq(cut.length, 1)
-assert(cut[0].endsWith("…"))
+assert(cut[0].endsWith("â€¦"))
 assert(breakTheme.measurer.widthStyled(cut[0], 16.0, 0) <= 120.0)
-# ── bidirectional text ────────────────────────────────────────────────────────────────────────────
-let alef = "א"
-let bet = "ב"
-let gimel = "ג"
+# â”€â”€ bidirectional text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+let alef = "×"
+let bet = "×‘"
+let gimel = "×’"
 def uint idOf([uint8] f, string s):
     shape(f, s, 20.0)[0].id
 
 def [uint] idsOf([PlacedGlyph] glyphs):
-    var mut out = [] as [uint]
+    mut out = [] as [uint]
     for g in glyphs:
         out.push(g.id)
     out
@@ -245,7 +245,7 @@ let hebTheme = Theme(measurer = EngineMeasurer(font = systemSansFontOrEmpty()))
 assert(hebTheme.measurer.width("{alef}{bet}{gimel}", 16.0) > 10.0)
 mut hebCache = GlyphCache(font = systemSansFontOrEmpty())
 assert_eq(hebCache.draw("{alef}{bet}{gimel}", 16.0, 0.0, 14.0, "#000000").length, 3)
-# ── caret and selection in shaped text ────────────────────────────────────────────────────────────
+# â”€â”€ caret and selection in shaped text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 def float near(float a, float b):
     if a > b:
         return a - b
@@ -289,7 +289,7 @@ assert_eq(graphemeAtX(caretTheme.measurer, hebText, hebW - 1.0, 16.0), 0)
 assert_eq(graphemeAtX(caretTheme.measurer, hebText, 1.0, 16.0), 3)
 assert_eq(graphemeAtX(caretTheme.measurer, "abc", 1.0, 16.0), 0)
 assert_eq(graphemeAtX(caretTheme.measurer, "abc", 500.0, 16.0), 3)
-# ── alignment of right-to-left paragraphs ─────────────────────────────────────────────────────────
+# â”€â”€ alignment of right-to-left paragraphs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 assert(paragraphIsRtl("{alef}{bet}{gimel}"))
 assert(paragraphIsRtl("{alef}{bet} ab"))
 assert(!paragraphIsRtl("ab {alef}{bet}"))
@@ -317,10 +317,10 @@ let hebOrigin = fieldOrigin(fieldTheme.measurer, "{alef}{bet}{gimel}", 0, 160.0,
 assert(near(hebOrigin, 152.0 - fieldTheme.measurer.width("{alef}{bet}{gimel}", 16.0)) < 0.01)
 assert(hebOrigin > 60.0)
 assert_eq(fieldOrigin(fieldTheme.measurer, "abc", 0, 160.0, 16.0), 0.0)
-# ── mirroring ─────────────────────────────────────────────────────────────────────────────────────
+# â”€â”€ mirroring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 assert_eq(mirrored("a(b)c"), "a)b(c")
 assert_eq(mirrored("[x]"), "]x[")
-assert_eq(mirrored("<«»>"), ">»«<")
+assert_eq(mirrored("<Â«Â»>"), ">Â»Â«<")
 assert_eq(mirrored("abc"), "abc")
 assert_eq(mirrored(""), "")
 assert_eq(mirrored("{{x}}"), "}}x{{")
@@ -342,17 +342,17 @@ assert_eq(phraseIds[1], openGlyph)
 assert_eq(phraseIds[2], betId)
 assert_eq(phraseIds[3], closeGlyph)
 assert_eq(phraseIds[4], alefId)
-# ── line breaking by the engine (UAX #14, swash) ──────────────────────────────────────────────────
+# â”€â”€ line breaking by the engine (UAX #14, swash) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 assert_eq(lineBreakPoints("ab cd"), [3])
 assert_eq(lineBreakPoints("ab cd-ef gh"), [3, 6, 9])
-assert_eq(lineBreakPoints("日本語"), [1, 2])
-# closing punctuation never starts a line (no break before the 。), a break follows it
-assert_eq(lineBreakPoints("日本語。日"), [1, 2, 4])
+assert_eq(lineBreakPoints("æ—¥æœ¬èªž"), [1, 2])
+# closing punctuation never starts a line (no break before the ã€‚), a break follows it
+assert_eq(lineBreakPoints("æ—¥æœ¬èªžã€‚æ—¥"), [1, 2, 4])
 # no break inside a number or around a dot between letters; a slash and an em dash are break opportunities
 assert_eq(lineBreakPoints("1,000"), [])
 assert_eq(lineBreakPoints("foo.bar"), [])
 assert_eq(lineBreakPoints("a/b"), [2])
-assert_eq(lineBreakPoints("e—f"), [1, 2])
+assert_eq(lineBreakPoints("eâ€”f"), [1, 2])
 assert_eq(lineBreakPoints(""), [])
 assert_eq(lineBreakPoints("abc"), [])
 # the measurer exposes them, and the fixture font keeps its own simpler rules

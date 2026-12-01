@@ -1,5 +1,5 @@
 # Stable static sites (the lowering's `Sited` tag): conditional branches and keyed `for`s keep their
-# identity — and the typed state behind it — whatever their siblings do.
+# identity â€” and the typed state behind it â€” whatever their siblings do.
 # Interpreter only. Run: boring run tests/core_sites_test.br
 
 use boring.ui.*
